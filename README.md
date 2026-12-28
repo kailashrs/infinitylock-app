@@ -81,10 +81,11 @@ Actions. The app does not store those generated binaries in the repository.
 Payload sources: [PD2454 KernelSU runner](https://github.com/kailashrs/pd2454-kernelsu-runner)
 and [the hardening branch of your KernelSU fork](https://github.com/kailashrs/KernelSU/tree/codex/pd2454-hardening).
 
-The runner source pin is `42f2ee6782c69a9f4b704aa773f85dd5cd9ff492`
+The runner source pin is `5fae5e19f7e4be00b60a4713b89423527c0d9f39`
 (new `src/realcred/runner.c` for 17.2.14.8 plus the retained legacy
-`src/timer/timer.c`, a dual-target `ksupatch`, and an optional-BTF rename
-pass for stripped module images).
+`src/timer/timer.c`, a dual-target `ksupatch`, an optional-BTF rename
+pass for stripped module images, and UDP spray recycling that keeps the
+kmalloc-2k slab alive across pad-chain retriggers).
 
 The KernelSU source pin is `070efd59b2b9f69ff8ee446690f7a04c13ff922a`.
 Its hardening removes the blanket app_zygote policy deny and instead makes
