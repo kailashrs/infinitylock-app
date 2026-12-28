@@ -81,20 +81,22 @@ Actions. The app does not store those generated binaries in the repository.
 Payload sources: [PD2454 KernelSU runner](https://github.com/kailashrs/pd2454-kernelsu-runner)
 and [the hardening branch of your KernelSU fork](https://github.com/kailashrs/KernelSU/tree/codex/pd2454-hardening).
 
-The runner source pin is `249d3d72e2608bc4797bc55bcc782ce3d43aba4a`
+The runner source pin is `42f2ee6782c69a9f4b704aa773f85dd5cd9ff492`
 (new `src/realcred/runner.c` for 17.2.14.8 plus the retained legacy
-`src/timer/timer.c`, and a dual-target `ksupatch`).
+`src/timer/timer.c`, a dual-target `ksupatch`, and an optional-BTF rename
+pass for stripped module images).
 
-The KernelSU source pin is `2dcd43b767ecfdc4dd082a57847f9fa82750d3cb`,
-which keeps the quiet `allow_shell` notice and the removed hot-path printk
-calls from `8b6585c`, and adds the `/proc/<pid>/attr/current` half of the
-SELinux context oracle filter. ThreatCast's `app_zygote` preload asks the
-kernel whether KernelSU's SELinux types exist by writing candidate contexts
-and distinguishing `EINVAL` (type absent) from `EPERM` (type present); the
-new filter collapses the KernelSU cases to `EINVAL`
-(`docs/plans/selinux-context-oracle.md` in the fork). The earlier
-checked-in carry patch stays retired, and `docs/plans/anti-timing-side-channel.md`
-records why the syscall-hook timing channel is not the trigger.
+The KernelSU source pin is `070efd59b2b9f69ff8ee446690f7a04c13ff922a`.
+Its hardening removes the blanket app_zygote policy deny and instead makes
+the SELinux context, access and attr/current handlers rewrite KernelSU-owned
+type components in place to equal-length absent types before the native
+parser runs, preserving stock EINVAL behavior and timing. App readers get a
+stock-initial SELinux status page, app-triggered AVC audit records naming
+KernelSU SIDs are suppressed, quiet-mode diagnostics drop the project-name
+prefix, module metadata avoids out-of-tree taint, and the built module omits
+its `.BTF` section so no `/sys/kernel/btf/<name>` entry appears. ThreatCast's
+`app_zygote` preload probe and broader DirtySepolicy/Duck-style oracles see
+a stock SELinux view without losing app_zygote's stock permissions.
 `KSU_QUIET`, `KSU_HIDE_MODULE`, and `KSU_HIDE_SELINUX_ORACLE` are enabled.
 Each built APK contains `payload/provenance.json` with the source commits,
 patch digest, build options, and hashes of all staged payloads.

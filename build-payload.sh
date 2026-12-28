@@ -3,8 +3,8 @@ set -euo pipefail
 SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
 RUNNER_REPO=${RUNNER_REPO:-https://github.com/kailashrs/pd2454-kernelsu-runner.git}
 KERNELSU_REPO=${KERNELSU_REPO:-https://github.com/kailashrs/KernelSU.git}
-RUNNER_REF=249d3d72e2608bc4797bc55bcc782ce3d43aba4a
-KERNELSU_REF=${KERNELSU_REF:-2dcd43b767ecfdc4dd082a57847f9fa82750d3cb}
+RUNNER_REF=${RUNNER_REF:-42f2ee6782c69a9f4b704aa773f85dd5cd9ff492}
+KERNELSU_REF=${KERNELSU_REF:-070efd59b2b9f69ff8ee446690f7a04c13ff922a}
 DDK_IMAGE=${DDK_IMAGE:-ghcr.io/ylarod/ddk-min@sha256:51159bc935c75a282fc65bc87e02f16bd098d1cdf55dc558c4fdd0fcf7a132e2}
 MANAGER_URL=https://github.com/tiann/KernelSU/releases/download/v3.3.1/KernelSU_v3.3.1_32680-release.apk
 MANAGER_SHA256=b4a059ace71de2fa65cc7f12b1c58d55fc23ab25e057ee4230ce779742abe450
@@ -27,11 +27,12 @@ RUNNER_COMMIT=$(git -C "$WORK/runner" rev-parse HEAD)
 git clone --quiet "$KERNELSU_REPO" "$WORK/kernelsu"
 git -C "$WORK/kernelsu" checkout --quiet "$KERNELSU_REF"
 KERNELSU_COMMIT=$(git -C "$WORK/kernelsu" rev-parse HEAD)
-# 2dcd43b builds on 8b6585c (quiet allow_shell notice and no routine printk on
-# the hook hot paths) and extends the SELinux context oracle filter to the
-# /proc/<pid>/attr/current probe that the current ThreatCast build uses.
-# The former quiet-shell-init.patch carry stays retired; test_quiet_init.py
-# still compiles the real call site to prove quiet mode drops it.
+# The kernel source pin carries the extended hardening: quiet pr_fmt prefix,
+# in-place SELinux type rewriting for context/access/attr-current, a stock
+# status-page kretprobe, app-triggered AVC SID suppression, in-tree modinfo
+# metadata and a build-time BTF strip.  The former quiet-shell-init.patch
+# carry stays retired; test_quiet_init.py still compiles the real call site to
+# prove quiet mode drops it.
 python3 "$SCRIPT_DIR/tests/test_quiet_init.py" "$WORK/kernelsu"
 python3 "$WORK/runner/tests/test_child_logging.py"
 python3 "$WORK/runner/tests/test_debug_logging.py"
@@ -60,7 +61,10 @@ build_one() {
   echo "#define UTS_RELEASE \"$TARGET\"" > "$KDIR/include/generated/utsrelease.h"
   make -C "$KDIR" M=/build/kernelsu/kernel ARCH=arm64 LLVM=1 clean >/dev/null 2>&1 || true
   make -C "$KDIR" M=/build/kernelsu/kernel ARCH=arm64 LLVM=1 CONFIG_KSU=m CONFIG_KSU_NO_TEXT_POKE=y CONFIG_KSU_SELF_RESOLVED_DATA=y CONFIG_KSU_QUIET=y CONFIG_KSU_HIDE_MODULE=y CONFIG_KSU_HIDE_SELINUX_ORACLE=y KSU_GIT_VERSION_VALID=1 KSU_GIT_VERSION=2680 GIT=/bin/false KBUILD_MODPOST_WARN=1 KSU_NEW_DCACHE_FLUSH=1 -j2 modules
-  llvm-strip --strip-debug /build/kernelsu/kernel/kernelsu.ko -o "/build/payload/$OUT"
+  # Drop debug info and the optional module BTF section so the kernel creates
+  # no /sys/kernel/btf/<name> entry for the hidden module.
+  llvm-strip --strip-debug /build/kernelsu/kernel/kernelsu.ko -o "/tmp/$OUT"
+  llvm-objcopy --remove-section=.BTF "/tmp/$OUT" "/build/payload/$OUT"
 }
 build_one 6.6.127-android15-8-g74f250df7ca1-abogki587457014-4k kernelsu.ko
 build_one 6.6.127-android15-8-gd489d4ad2a70-abogki567717946-4k kernelsu-legacy.ko

@@ -4,13 +4,13 @@ package dev.kailashrs.infinitylock.engine
 enum class Payload(val asset: String, val remoteName: String, val sha256: String) {
     IC98260("payload/ic98260", "vvlogd", "d885dab89ea9e49b578401847ab4654df284d552acb5b5c8d66d92cf0d6d84f7"),
     IC98260_LEGACY("payload/ic98260-legacy", "vvlogd98260", "bc725618be4a0bde1ce7a602a888d84384f65c9f4f6da4fe398c7497ad47dc99"),
-    KSUPATCH("payload/ksupatch", "ksupatch", "04550925fbd8d38360188807afd29166d3d513521cba2a4341285664a02b4b42"),
+    KSUPATCH("payload/ksupatch", "ksupatch", "b796f972abc9646d7112921338979e47b140d7c9e169acac8efef7741d355d16"),
     INSMODF("payload/insmodf", "insmodf", "ee29c2fa50d07a217ab74ed4b4e16b6ed0958da154dc5866ca33ec3d9d9e0372"),
     KSUQUERY("payload/ksuquery", "ksuquery", "2cf12b82144d7c43d0c2c56d62054392810533f503d39ebc3338ab804b054271"),
     KSU_EXPOSURE_PROBE("payload/ksu_exposure_probe", "ksu_exposure_probe", "10cef5c4933e21dbfb9f1f3251213079fb93e535ddacca302c6ab221ec78612e"),
     KSU_STATUS("payload/ksu-status.sh", "ksu-status.sh", "34b984b03ab1322cdaa539bc6f706773d5dd6bdee528e9ccd254520056cc9497"),
-    KERNELSU_KO("payload/kernelsu.ko", "kernelsu.ko", "d43b29f5cda539d391dc114264504428570705cbffdb0360731099db2ecfe925"),
-    KERNELSU_KO_LEGACY("payload/kernelsu-legacy.ko", "kernelsu-legacy.ko", "1d488d1daca767ac4af58ad911f4cf46dc48bcf7b0a5ee57f3be4709a028cf8b"),
+    KERNELSU_KO("payload/kernelsu.ko", "kernelsu.ko", "d4c567adec12a34a3f79613414282423b865e8495f3e3d23cda552009b288acc"),
+    KERNELSU_KO_LEGACY("payload/kernelsu-legacy.ko", "kernelsu-legacy.ko", "12186c9d93c0e6134212399b781c2b7005703e29eb75b6f129652c52cbb1051c"),
     KSUD("payload/ksud", "ksud", "4f7d5fd65631915ea579ff406bd9cbe58217f2c91dac6527f5b2f28ad4508171"),
     RUNNER("payload/run.sh", "run.sh", "1c997a02bda6a1e8aa8e1febc66db8dd6c7055b314487bd511e780ef7ce24a5e"),
 }
