@@ -81,7 +81,7 @@ Actions. The app does not store those generated binaries in the repository.
 Payload sources: [PD2454 KernelSU runner](https://github.com/kailashrs/pd2454-kernelsu-runner)
 and [the hardening branch of your KernelSU fork](https://github.com/kailashrs/KernelSU/tree/codex/pd2454-hardening).
 
-The runner source pin is `dbabed04c7b7d1132d5a142cbe2e011b047199d5`
+The runner source pin is `249d3d72e2608bc4797bc55bcc782ce3d43aba4a`
 (new `src/realcred/runner.c` for 17.2.14.8 plus the retained legacy
 `src/timer/timer.c`, and a dual-target `ksupatch`).
 
