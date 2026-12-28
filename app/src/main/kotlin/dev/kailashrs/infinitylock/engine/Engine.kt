@@ -346,7 +346,7 @@ class Engine(
                     " ${Target.REMOTE_DIR}/pstore*.bin"
                 val filesCleared = exec("rm -f $files").first == 0
                 val dirsCleared = exec(
-                    "rm -rf ${Target.WORK_DIR} ${Target.REMOTE_DIR}/tempshell",
+                    "rm -rf ${Target.WORK_DIR} ${Target.REMOTE_DIR}/tempshell ${Target.REMOTE_DIR}/cve99491",
                 ).first == 0
                 filesCleared && dirsCleared
             }

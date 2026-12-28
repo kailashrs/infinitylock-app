@@ -75,7 +75,8 @@ with tempfile.TemporaryDirectory(prefix="infinitylock-status-") as temp:
     executable(mocks / "getprop", 'echo PD2454_A_17.2.11.5.W10\n')
     executable(mocks / "pidof", 'exit 1\n')
     executable(mocks / "setsid", 'touch "$TEST_LAUNCH"\n')
-    for name in ("vvlogd", "ksupatch", "insmodf", "kernelsu.ko"):
+    for name in ("vvlogd", "vvlogd98260", "ksupatch", "insmodf", "kernelsu.ko",
+                 "kernelsu-legacy.ko"):
         executable(remote / name, "exit 99\n")
     (remote / ".infinitylock" / ("attempt-" + BOOT)).mkdir(parents=True)
     slide = remote / "ksu_slide"
@@ -102,3 +103,20 @@ with tempfile.TemporaryDirectory(prefix="infinitylock-status-") as temp:
     assert launch_flag.exists()
     assert slide.read_text() == "1706400000\n", "slide was changed or removed"
     print("PASS: native gate refuses hidden loaded modules, permits an absent module and preserves the slide")
+
+    # Same gate on the new 17.2.14.8 kernel pair: selects the new runner and
+    # leaves the new kernelsu.ko in place (no legacy module copy).
+    executable(mocks / "uname", 'echo 6.6.127-android15-8-g74f250df7ca1-abogki587457014-4k\n')
+    executable(mocks / "getprop", 'echo PD2454_A_17.2.14.8.W10\n')
+    (remote / "kernelsu.ko").write_text("NEW-MODULE\n")
+    (remote / "kernelsu-legacy.ko").write_text("LEGACY-MODULE\n")
+    launch_flag.unlink(missing_ok=True)
+    result = subprocess.run(["sh", str(launch_script), str(shared / "infinitylock-run-test.log")], env=launch_env, capture_output=True, text=True)
+    assert result.returncode == 0, result
+    for _ in range(20):
+        if launch_flag.exists():
+            break
+        time.sleep(0.025)
+    assert launch_flag.exists()
+    assert (remote / "kernelsu.ko").read_text() == "NEW-MODULE\n"
+    print("PASS: native gate accepts 17.2.14.8 and selects the new runner/module")

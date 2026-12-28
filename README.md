@@ -1,16 +1,19 @@
 # InfinityLock
 
 InfinityLock attempts to gain temporary root on the supported Vivo X200 Ultra
-(PD2454) by exploiting CVE-2026-98260, then loads KernelSU. It requires Shizuku
-to run the exploit with shell access and the official KernelSU Manager to be
-installed for KernelSU's manager and `ksud` integration.
+(PD2454), then loads KernelSU. On OriginOS 7 17.2.14.8 it uses
+CVE-2026-99491 + CVE-2026-98499; older accepted builds use CVE-2026-98260.
+It requires Shizuku to run the exploit with shell access and the official
+KernelSU Manager to be installed for KernelSU's manager and `ksud` integration.
 
 ## What it does
 
 1. Checks that the device's kernel and firmware match the supported build.
 2. Runs the POSIX CPU timer race to obtain a privileged shell for this boot.
-3. Uses the shell to discover the current boot's kernel slide, bind the matched
-   KernelSU module's private function imports, and insert it with flags zero.
+3. Uses the shell to discover the current boot's kernel slide, bind the
+   matching KernelSU module's private function imports, and insert it with
+   flags zero. Both the 17.2.14.8 (`g74f250df7ca1`) and legacy modules are
+   built and staged; the native launcher selects by exact kernel pair.
 4. Shows the attempt's runner log in Diagnostics.
 
 Root is temporary and the module stays pinned until reboot. Each boot permits
@@ -19,7 +22,7 @@ reap them. Reboot to recover. The attempt can also crash or restart the phone.
 
 A completed or refused attempt does not leave the staged payload names behind:
 InfinityLock deletes the verified payloads, `ksu_stage.sh`, `ksu_slide`,
-`kernelsu-p.ko`, trace/crash files, the `hkd_*` handshake files, `tempshell/`,
+`kernelsu-p.ko`, trace/crash files, the `hkd_*` handshake files, `tempshell/`, `cve99491/`,
 and the `.infinitylock` reservation once no `vvlogd` bootstrap is alive, and
 again on every app start. The `ksuquery`/`ksu-status.sh` helpers are staged
 only around a gate check and removed when the app is idle. The hidden-module
@@ -62,6 +65,7 @@ partition on this phone, ignore it.
 
 - Device: Vivo X200 Ultra, model V2454A, product PD2454.
 - OS: OriginOS 7 / Android 17. Accepted exact product-version/kernel pairs:
+  - `PD2454_A_17.2.14.8.W10` with `6.6.127-android15-8-g74f250df7ca1-abogki587457014-4k`.
   - `PD2454_A_17.2.13.3.W10` with `6.6.127-android15-8-gd489d4ad2a70-abogki567717946-4k`.
   - `PD2454_A_17.2.12.0.W10` with `6.6.127-android15-8-gd489d4ad2a70-abogki567717946-4k`.
   - `PD2454_A_17.2.11.5.W10` with `6.6.127-android15-8-gd489d4ad2a70-abogki567717946-4k`.
@@ -76,6 +80,10 @@ KernelSU module are built from pinned sources by `build-payload.sh` and GitHub
 Actions. The app does not store those generated binaries in the repository.
 Payload sources: [PD2454 KernelSU runner](https://github.com/kailashrs/pd2454-kernelsu-runner)
 and [the hardening branch of your KernelSU fork](https://github.com/kailashrs/KernelSU/tree/codex/pd2454-hardening).
+
+The runner source pin is `3615a637673410a49e68e00eabb7b4f2ade5ab9e`
+(new `src/realcred/runner.c` for 17.2.14.8 plus the retained legacy
+`src/timer/timer.c`, and a dual-target `ksupatch`).
 
 The KernelSU source pin is `2dcd43b767ecfdc4dd082a57847f9fa82750d3cb`,
 which keeps the quiet `allow_shell` notice and the removed hot-path printk
