@@ -3,7 +3,7 @@ set -euo pipefail
 SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
 RUNNER_REPO=${RUNNER_REPO:-https://github.com/kailashrs/pd2454-kernelsu-runner.git}
 KERNELSU_REPO=${KERNELSU_REPO:-https://github.com/kailashrs/KernelSU.git}
-RUNNER_REF=3615a637673410a49e68e00eabb7b4f2ade5ab9e
+RUNNER_REF=dbabed04c7b7d1132d5a142cbe2e011b047199d5
 KERNELSU_REF=${KERNELSU_REF:-2dcd43b767ecfdc4dd082a57847f9fa82750d3cb}
 DDK_IMAGE=${DDK_IMAGE:-ghcr.io/ylarod/ddk-min@sha256:51159bc935c75a282fc65bc87e02f16bd098d1cdf55dc558c4fdd0fcf7a132e2}
 MANAGER_URL=https://github.com/tiann/KernelSU/releases/download/v3.3.1/KernelSU_v3.3.1_32680-release.apk
